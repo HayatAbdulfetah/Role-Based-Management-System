@@ -1,39 +1,26 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useContext } from "react";
 import axios from "axios";
+import { X } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 
 const EditMemberModal = ({ isOpen, onClose, onSuccess, member }) => {
   const { user } = useContext(AuthContext);
 
-  // Initialize state, but it will be overwritten when a member is passed in
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    division: "",
-    status: "Active",
-  });
+  const [formData, setFormData] = useState(() => ({
+    fullName: member?.fullName || "",
+    email: member?.email || "",
+    phone: member?.phone || "",
+    division: member?.division || "",
+    status: member?.status || "Active",
+  }));
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Whenever the 'member' prop changes, update the form data so it pre-fills the inputs
-  useEffect(() => {
-    if (member) {
-      setFormData({
-        fullName: member.fullName || "",
-        email: member.email || "",
-        phone: member.phone || "",
-        division: member.division || "",
-        status: member.status || "Active",
-      });
-    }
-  }, [member]);
-
   if (!isOpen || !member) return null;
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = async (e) => {
@@ -49,7 +36,6 @@ const EditMemberModal = ({ isOpen, onClose, onSuccess, member }) => {
         },
       };
 
-      // Send a PUT request to update this specific member
       await axios.put(
         `http://localhost:5000/api/members/${member._id}`,
         formData,
@@ -57,8 +43,8 @@ const EditMemberModal = ({ isOpen, onClose, onSuccess, member }) => {
       );
 
       setLoading(false);
-      onSuccess(); // Refresh the table
-      onClose(); // Close the modal
+      onSuccess();
+      onClose();
     } catch (err) {
       setError(err.response?.data?.message || "Failed to update member");
       setLoading(false);
@@ -66,102 +52,121 @@ const EditMemberModal = ({ isOpen, onClose, onSuccess, member }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 px-4">
-      <div className="bg-white rounded-[20px] p-8 w-full max-w-md shadow-xl relative">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-member-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4"
+    >
+      <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[24px] p-6 sm:p-8 w-full max-w-md shadow-2xl relative">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+          aria-label="Close modal"
+          className="absolute top-5 right-5 p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
+          <X className="h-5 w-5" />
         </button>
 
-        <h2 className="text-2xl font-bold text-[#111827] mb-6">Edit Member</h2>
+        <h2
+          id="edit-member-title"
+          className="text-xl font-bold text-slate-900 dark:text-white mb-6"
+        >
+          Edit Member
+        </h2>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm">
+          <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 rounded-xl text-sm">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="edit-fullName"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+            >
               Full Name
             </label>
             <input
+              id="edit-fullName"
               type="text"
               name="fullName"
               value={formData.fullName}
               onChange={handleChange}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0a2c6d] focus:border-transparent"
+              className="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0a2c6d]/40 dark:focus:ring-blue-500/40"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="edit-email"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+            >
               Email Address
             </label>
             <input
+              id="edit-email"
               type="email"
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0a2c6d] focus:border-transparent"
+              className="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0a2c6d]/40 dark:focus:ring-blue-500/40"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="edit-phone"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+            >
               Phone Number
             </label>
             <input
+              id="edit-phone"
               type="text"
               name="phone"
               value={formData.phone}
               onChange={handleChange}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0a2c6d] focus:border-transparent"
+              className="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0a2c6d]/40 dark:focus:ring-blue-500/40"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="edit-division"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+            >
               Division
             </label>
             <input
+              id="edit-division"
               type="text"
               name="division"
               value={formData.division}
               onChange={handleChange}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0a2c6d] focus:border-transparent"
+              className="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0a2c6d]/40 dark:focus:ring-blue-500/40"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="edit-status"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+            >
               Status
             </label>
             <select
+              id="edit-status"
               name="status"
               value={formData.status}
               onChange={handleChange}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0a2c6d] focus:border-transparent bg-white"
+              className="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0a2c6d]/40 dark:focus:ring-blue-500/40"
             >
               <option value="Active">Active</option>
               <option value="Inactive">Inactive</option>
@@ -172,14 +177,14 @@ const EditMemberModal = ({ isOpen, onClose, onSuccess, member }) => {
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              className="px-5 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 text-sm font-medium text-white bg-[#0a2c6d] rounded-lg hover:bg-[#082254] transition-colors disabled:opacity-70"
+              className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0a2c6d] dark:bg-blue-600 rounded-xl hover:bg-[#082254] dark:hover:bg-blue-700 transition-colors disabled:opacity-60"
             >
               {loading ? "Saving..." : "Update Member"}
             </button>

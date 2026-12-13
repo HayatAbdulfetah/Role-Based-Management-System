@@ -1,14 +1,14 @@
 import { useState, useEffect, useContext } from "react";
 import axios from "axios";
+import { X } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 
 const MarkAttendanceModal = ({ isOpen, onClose, onSuccess }) => {
   const { user } = useContext(AuthContext);
 
-  // State for the form
   const [formData, setFormData] = useState({
     member: "",
-    date: new Date().toISOString().split("T")[0], // Defaults to today's date (e.g., 2026-08-11)
+    date: new Date().toISOString().split("T")[0],
     status: "Present",
   });
 
@@ -16,8 +16,10 @@ const MarkAttendanceModal = ({ isOpen, onClose, onSuccess }) => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Fetch members to populate the dropdown when the modal opens
   useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+
     const fetchMembers = async () => {
       try {
         const config = { headers: { Authorization: `Bearer ${user.token}` } };
@@ -25,21 +27,26 @@ const MarkAttendanceModal = ({ isOpen, onClose, onSuccess }) => {
           "http://localhost:5000/api/members",
           config,
         );
-        setMembers(response.data);
-      } catch (err) {
-        console.error("Failed to fetch members for dropdown");
+        if (!cancelled) {
+          setMembers(Array.isArray(response.data) ? response.data : []);
+        }
+      } catch {
+        if (!cancelled) {
+          setError("Failed to load members list");
+        }
       }
     };
 
-    if (isOpen) {
-      fetchMembers();
-    }
+    fetchMembers();
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen, user.token]);
 
   if (!isOpen) return null;
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = async (e) => {
@@ -61,19 +68,21 @@ const MarkAttendanceModal = ({ isOpen, onClose, onSuccess }) => {
         },
       };
 
-      // Send POST request to create an attendance record
+      // Backend expects { member, date, status }
       await axios.post(
         "http://localhost:5000/api/attendance",
-        formData,
+        {
+          member: formData.member,
+          date: formData.date,
+          status: formData.status,
+        },
         config,
       );
 
       setLoading(false);
+      setFormData((prev) => ({ ...prev, member: "", status: "Present" }));
       onSuccess();
       onClose();
-
-      // Reset form
-      setFormData({ ...formData, member: "", status: "Present" });
     } catch (err) {
       setError(err.response?.data?.message || "Failed to mark attendance");
       setLoading(false);
@@ -81,52 +90,52 @@ const MarkAttendanceModal = ({ isOpen, onClose, onSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 px-4">
-      <div className="bg-white rounded-[20px] p-8 w-full max-w-md shadow-xl relative">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mark-attendance-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4"
+    >
+      <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[24px] p-6 sm:p-8 w-full max-w-md shadow-2xl relative">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+          aria-label="Close modal"
+          className="absolute top-5 right-5 p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
+          <X className="h-5 w-5" />
         </button>
 
-        <h2 className="text-2xl font-bold text-[#111827] mb-6">
+        <h2
+          id="mark-attendance-title"
+          className="text-xl font-bold text-slate-900 dark:text-white mb-6"
+        >
           Mark Attendance
         </h2>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm">
+          <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 rounded-xl text-sm">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="attendance-member-select"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+            >
               Select Member
             </label>
             <select
+              id="attendance-member-select"
               name="member"
               value={formData.member}
               onChange={handleChange}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0a2c6d] focus:border-transparent bg-white"
+              className="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0a2c6d]/40 dark:focus:ring-blue-500/40"
               required
             >
               <option value="" disabled hidden>
-                {" "}
                 Choose a member
               </option>
               {members.map((member) => (
@@ -138,31 +147,40 @@ const MarkAttendanceModal = ({ isOpen, onClose, onSuccess }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="attendance-date-input"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+            >
               Date
             </label>
             <input
+              id="attendance-date-input"
               type="date"
               name="date"
               value={formData.date}
               onChange={handleChange}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0a2c6d] focus:border-transparent"
+              className="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0a2c6d]/40 dark:focus:ring-blue-500/40"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="attendance-status-select"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+            >
               Status
             </label>
             <select
+              id="attendance-status-select"
               name="status"
               value={formData.status}
               onChange={handleChange}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0a2c6d] focus:border-transparent bg-white"
+              className="w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0a2c6d]/40 dark:focus:ring-blue-500/40"
             >
               <option value="Present">Present</option>
               <option value="Absent">Absent</option>
+              <option value="Late">Excused (Heads Up)</option>
             </select>
           </div>
 
@@ -170,14 +188,14 @@ const MarkAttendanceModal = ({ isOpen, onClose, onSuccess }) => {
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              className="px-5 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 text-sm font-medium text-white bg-[#0a2c6d] rounded-lg hover:bg-[#082254] transition-colors disabled:opacity-70"
+              className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0a2c6d] dark:bg-blue-600 rounded-xl hover:bg-[#082254] dark:hover:bg-blue-700 transition-colors disabled:opacity-60"
             >
               {loading ? "Saving..." : "Save Attendance"}
             </button>
