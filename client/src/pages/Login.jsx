@@ -41,11 +41,34 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center w-full bg-[#e6e9f8] dark:bg-slate-950 transition-colors duration-200">
-      {/* Split Background Layer */}
-      <div className="absolute inset-0 flex z-0">
-        <div className="w-full lg:w-3/5 bg-[#e6e9f8] dark:bg-slate-950" />
-        <div className="hidden lg:block lg:w-2/5 bg-white dark:bg-slate-900" />
+    <div className="min-h-screen relative flex items-center justify-center w-full overflow-hidden bg-[#e6e9f8] dark:bg-slate-950 transition-colors duration-200">
+      {/* Multi-Layered Split Background with Ambient Glows & Dot Pattern */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        {/* Base Split Surface */}
+        <div className="absolute inset-0 flex">
+          <div className="w-full lg:w-3/5 bg-gradient-to-br from-[#e6e9f8] via-[#eef1fc] to-[#dce3fa] dark:from-slate-950 dark:via-slate-950 dark:to-[#0b1530]" />
+          <div className="hidden lg:block lg:w-2/5 bg-gradient-to-b from-white via-[#f8faff] to-[#eef2ff] dark:from-slate-900 dark:via-slate-900 dark:to-slate-950" />
+        </div>
+
+        {/* Subtle Geometric Dot Grid Overlay */}
+        <div
+          className="absolute inset-0 opacity-[0.08] dark:opacity-[0.1] bg-[radial-gradient(#0a2c6d_1px,transparent_1px)] dark:bg-[radial-gradient(#60a5fa_1px,transparent_1px)] [background-size:24px_24px]"
+          aria-hidden="true"
+        />
+
+        {/* Ambient Blurred Orbs harmonizing with #0a2c6d & Blue Palette */}
+        <div
+          className="absolute -top-32 -left-28 h-[420px] w-[420px] rounded-full bg-[#0a2c6d]/15 dark:bg-blue-600/20 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute -bottom-36 left-1/4 h-[380px] w-[380px] rounded-full bg-blue-400/20 dark:bg-indigo-600/15 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="hidden lg:block absolute top-1/4 -right-24 h-[340px] w-[340px] rounded-full bg-[#0a2c6d]/10 dark:bg-blue-500/15 blur-3xl"
+          aria-hidden="true"
+        />
       </div>
 
       {/* Theme Toggle in Corner */}
