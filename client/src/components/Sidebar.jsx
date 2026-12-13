@@ -63,12 +63,12 @@ const Sidebar = ({ isOpen = false, onClose }) => {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-200 ease-out lg:static lg:translate-x-0 lg:my-4 lg:ml-4 lg:h-[calc(100vh-2rem)] flex flex-col bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-r-[24px] lg:rounded-[24px] shadow-sm ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 shrink-0 transform transition-transform duration-200 ease-out lg:sticky lg:top-4 lg:translate-x-0 lg:my-4 lg:ml-4 lg:h-[calc(100vh-2rem)] flex flex-col bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-r-[24px] lg:rounded-[24px] shadow-sm ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Sidebar Header / Brand Logo */}
-        <div className="h-20 flex items-center justify-between px-6 border-b border-slate-100 dark:border-slate-800">
+        <div className="h-20 shrink-0 flex items-center justify-between px-6 border-b border-slate-100 dark:border-slate-800">
           <NavLink
             to="/"
             onClick={onClose}
@@ -124,7 +124,7 @@ const Sidebar = ({ isOpen = false, onClose }) => {
         </nav>
 
         {/* Bottom Actions: Logout & Light/Dark Toggle */}
-        <div className="p-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+        <div className="p-4 shrink-0 border-t border-slate-100 dark:border-slate-800 space-y-3">
           {/* Dedicated Logout Button */}
           <button
             type="button"

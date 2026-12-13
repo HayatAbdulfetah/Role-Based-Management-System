@@ -105,14 +105,14 @@ const DashboardLayout = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F4F7FE] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <div className="flex h-screen overflow-hidden bg-[#F4F7FE] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
       {/* Left Rounded Sidebar */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      {/* Right Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      {/* Right Content Area (independently scrollable) */}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-y-auto">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-[#F4F7FE]/90 dark:bg-slate-950/90 backdrop-blur-md px-4 sm:px-8 py-4">
+        <header className="sticky top-0 z-30 shrink-0 bg-[#F4F7FE]/90 dark:bg-slate-950/90 backdrop-blur-md px-4 sm:px-8 py-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             {/* Greeting + Mobile Menu Button */}
             <div className="flex items-center gap-3">
@@ -301,7 +301,7 @@ const DashboardLayout = () => {
         </header>
 
         {/* Main Content */}
-        <main className="flex-1 px-4 sm:px-8 pb-8 pt-2 overflow-x-hidden">
+        <main className="flex-1 px-4 sm:px-8 pb-8 pt-2">
           <Outlet context={{ globalSearch, setGlobalSearch }} />
         </main>
       </div>
